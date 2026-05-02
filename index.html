@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" data-i18n-content="meta_desc" content="STODYMER — автосервис в Дымере, Киевская область." />
+  <title data-i18n-title="meta_title">STODYMER</title>
+  <!-- Шрифты: футуристичный заголовок + читаемый текст -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- Leaflet для интерактивной карты -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Фоновые слои: сетка, градиенты, «волны-датчики» -->
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__grid"></div>
+    <div class="ambient__glow ambient__glow--1"></div>
+    <div class="ambient__glow ambient__glow--2"></div>
+    <div class="ambient__glow ambient__glow--3"></div>
+    <canvas id="waveCanvas" class="ambient__waves"></canvas>
+  </div>
+
+  <!-- Закреплённая навигация -->
+  <header class="nav-wrap">
+    <nav class="nav" id="navbar" data-i18n-aria-label="nav_aria">
+      <a class="nav__brand" href="#hero">
+        <span class="nav__logo" aria-hidden="true"></span>
+        <span class="nav__title">STODYMER</span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Мова / Язык">
+        <button type="button" class="lang-switch__btn is-active" id="langRu" data-lang="ru" aria-pressed="true">RU</button>
+        <button type="button" class="lang-switch__btn" id="langUk" data-lang="uk" aria-pressed="false">UA</button>
+      </div>
+      <button type="button" class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" data-i18n-aria-label="nav_open">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__list" id="navMenu">
+        <li><a href="#hero" data-i18n="nav_home">Главная</a></li>
+        <li><a href="#services" data-i18n="nav_services">Услуги</a></li>
+        <li><a href="#pricing" data-i18n="nav_pricing">Прайс</a></li>
+        <li><a href="#booking" data-i18n="nav_booking">Записаться</a></li>
+        <li><a href="#contacts" data-i18n="nav_contacts">Контакты</a></li>
+        <li><a href="#route" data-i18n="nav_route">Как добраться</a></li>
+      </ul>
+      <a class="nav__cta neomorph-btn" href="#booking" data-i18n="nav_cta">Запись</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero: асимметричная сетка, слоган, CTA -->
+    <section class="hero section" id="hero">
+      <div class="hero__layout">
+        <div class="hero__content glass-panel" data-reveal>
+          <p class="eyebrow" data-i18n="hero_eyebrow">Премиальный автосервис · Дымер</p>
+          <h1 class="hero__title" data-i18n-html="hero_title_html"></h1>
+          <p class="hero__lead" data-i18n="hero_lead">
+            Диагностика с отчётом в приложении, прозрачные сроки и фиксированные этапы ремонта.
+            Мы говорим на языке цифр — без сюрпризов в чеке.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#booking">
+              <span class="btn__glow"></span>
+              <span data-i18n="hero_cta_primary">Записаться на сервис</span>
+            </a>
+            <a class="btn btn--ghost" href="#services" data-i18n="hero_cta_secondary">Смотреть услуги</a>
+          </div>
+          <ul class="hero__stats">
+            <li><strong data-count="12">0</strong><span data-i18n="hero_stat_years">лет опыта</span></li>
+            <li><strong data-count="4800">0</strong><span data-i18n="hero_stat_clients">довольных клиентов</span></li>
+            <li><strong data-count="24">0</strong><span data-i18n="hero_stat_support">ч поддержка</span></li>
+          </ul>
+        </div>
+        <div class="hero__visual" data-reveal data-reveal-delay="0.15">
+          <div class="hero__orbit" aria-hidden="true">
+            <div class="hero__ring hero__ring--1"></div>
+            <div class="hero__ring hero__ring--2"></div>
+            <div class="hero__car-wrap">
+              <!-- Упрощённая «3D» иллюстрация авто (CSS + SVG) -->
+              <div class="car-3d">
+                <svg class="car-3d__svg" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="carBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" style="stop-color:#22d3ee" />
+                      <stop offset="50%" style="stop-color:#6366f1" />
+                      <stop offset="100%" style="stop-color:#a855f7" />
+                    </linearGradient>
+                    <filter id="glow">
+                      <feGaussianBlur stdDeviation="3" result="blur" />
+                      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                    </filter>
+                  </defs>
+                  <ellipse cx="200" cy="180" rx="160" ry="18" fill="url(#carBody)" opacity="0.15" />
+                  <path d="M50 140 Q80 100 140 95 L260 90 Q320 88 350 120 L360 150 Q365 165 340 170 L60 170 Q40 165 50 140 Z" fill="url(#carBody)" filter="url(#glow)" stroke="#67e8f9" stroke-width="1" />
+                  <rect x="130" y="100" width="140" height="45" rx="6" fill="#0f172a" opacity="0.85" stroke="#22d3ee" stroke-width="0.5" />
+                  <circle cx="110" cy="165" r="22" fill="#1e293b" stroke="#22d3ee" stroke-width="2" />
+                  <circle cx="290" cy="165" r="22" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+                  <path d="M185 95 L215 95 L210 75 L190 75 Z" fill="#6366f1" opacity="0.9" />
+                </svg>
+              </div>
+            </div>
+            <div class="hero__scanline"></div>
+          </div>
+          <div class="hero__badges">
+            <span class="badge glass-chip">OBD-II · CAN</span>
+            <span class="badge glass-chip" data-i18n="badge_warranty">Гарантия на работы</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Услуги: фильтр + карточки -->
+    <section class="section services" id="services">
+      <div class="section__head" data-reveal>
+        <h2 class="section__title" data-i18n="services_title">Услуги</h2>
+        <p class="section__subtitle" data-i18n="services_subtitle">Выберите категорию — карточки подстроятся под ваш запрос.</p>
+      </div>
+      <div class="services__filter" data-reveal>
+        <button type="button" class="filter-pill is-active" data-filter="all" data-i18n="filter_all">Все</button>
+        <button type="button" class="filter-pill" data-filter="diag" data-i18n="filter_diag">Диагностика</button>
+        <button type="button" class="filter-pill" data-filter="repair" data-i18n="filter_repair">Ремонт</button>
+        <button type="button" class="filter-pill" data-filter="care" data-i18n="filter_care">Уход</button>
+      </div>
+      <div class="services__grid" id="servicesGrid">
+        <!-- Карточки генерируются из JS для синхронизации с формой и фильтром -->
+      </div>
+    </section>
+
+    <!-- Прайс -->
+    <section class="section pricing" id="pricing">
+      <div class="section__head" data-reveal>
+        <h2 class="section__title" data-i18n="pricing_title">Прайс</h2>
+        <p class="section__subtitle" data-i18n="pricing_subtitle">Ориентировочные цены. Итог после осмотра и согласования.</p>
+      </div>
+      <div class="pricing__wrap glass-panel" data-reveal>
+        <div class="pricing__table-wrap">
+          <table class="pricing__table">
+            <thead>
+              <tr>
+                <th data-i18n="pricing_col_service">Услуга</th>
+                <th data-i18n="pricing_col_term">Срок</th>
+                <th data-i18n="pricing_col_from">От, ₴</th>
+              </tr>
+            </thead>
+            <tbody id="pricingBody">
+            </tbody>
+          </table>
+        </div>
+        <p class="pricing__note" data-i18n="pricing_note">* Указаны стартовые значения. Сложные случаи — отдельная смета до начала работ.</p>
+      </div>
+    </section>
+
+    <!-- Форма записи -->
+    <section class="section booking" id="booking">
+      <div class="booking__grid">
+        <div class="section__head booking__intro" data-reveal>
+          <h2 class="section__title" data-i18n="booking_title">Записаться</h2>
+          <p class="section__subtitle" data-i18n-html="booking_subtitle_html"></p>
+        </div>
+        <form class="booking__form neomorph-panel" id="bookingForm" data-reveal novalidate>
+          <div class="form__row">
+            <label class="form__field">
+              <span data-i18n-html="form_name_label"></span>
+              <input type="text" name="name" id="name" required minlength="2" autocomplete="name" data-i18n-placeholder="placeholder_name" />
+              <span class="form__error" data-for="name"></span>
+            </label>
+            <label class="form__field">
+              <span data-i18n-html="form_phone_label"></span>
+              <input type="tel" name="phone" id="phone" required inputmode="tel" data-i18n-placeholder="placeholder_phone" />
+              <span class="form__error" data-for="phone"></span>
+            </label>
+          </div>
+          <label class="form__field">
+            <span data-i18n="form_email_label">Email</span>
+            <input type="email" name="email" id="email" autocomplete="email" data-i18n-placeholder="placeholder_email" />
+            <span class="form__error" data-for="email"></span>
+          </label>
+          <label class="form__field">
+            <span data-i18n-html="form_service_label"></span>
+            <div class="select-wrap">
+              <select name="service" id="service" required>
+                <option value="" data-i18n="booking_select_service">Выберите услугу</option>
+              </select>
+            </div>
+            <span class="form__error" data-for="service"></span>
+          </label>
+          <div class="form__row">
+            <label class="form__field">
+              <span data-i18n-html="form_date_label"></span>
+              <input type="date" name="date" id="date" required />
+              <span class="form__error" data-for="date"></span>
+            </label>
+            <label class="form__field">
+              <span data-i18n-html="form_time_label"></span>
+              <div class="select-wrap">
+                <select name="time" id="time" required>
+                  <option value="" data-i18n="booking_select_time">Время</option>
+                </select>
+              </div>
+              <span class="form__error" data-for="time"></span>
+            </label>
+          </div>
+          <label class="form__field">
+            <span data-i18n="form_comment_label">Комментарий</span>
+            <textarea name="comment" id="comment" rows="3" data-i18n-placeholder="placeholder_comment"></textarea>
+          </label>
+          <label class="form__check">
+            <input type="checkbox" name="agree" id="agree" required />
+            <span data-i18n-html="form_agree_label"></span>
+          </label>
+          <span class="form__error form__error--block" data-for="agree"></span>
+          <button type="submit" class="btn btn--primary btn--full" id="submitBtn">
+            <span class="btn__glow"></span>
+            <span data-i18n="form_submit">Отправить заявку</span>
+          </button>
+        </form>
+        <!-- Состояние успеха -->
+        <div class="booking__success" id="bookingSuccess" hidden aria-live="polite">
+          <div class="success-card glass-panel">
+            <div class="success-card__icon" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3 class="success-card__title" data-i18n="success_title">Заявка принята</h3>
+            <p class="success-card__text" data-i18n="success_text">Мы свяжемся с вами в ближайшее время для подтверждения времени.</p>
+            <button type="button" class="btn btn--ghost" id="resetFormBtn" data-i18n="success_reset">Новая заявка</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Контакты -->
+    <section class="section contacts" id="contacts">
+      <div class="section__head" data-reveal>
+        <h2 class="section__title" data-i18n="contacts_title">Контакты</h2>
+        <p class="section__subtitle" data-i18n="contacts_subtitle">Звоните, пишите в мессенджеры или на почту — ответим быстро.</p>
+      </div>
+      <div class="contacts__grid">
+        <a class="contact-card glass-panel" href="tel:+380671234567" data-reveal>
+          <span class="contact-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+          </span>
+          <span class="contact-card__label" data-i18n="contact_phone_label">Телефон</span>
+          <span class="contact-card__value">+380 (67) 123-45-67</span>
+        </a>
+        <a class="contact-card glass-panel" href="mailto:hello@stodymer.ua" data-reveal>
+          <span class="contact-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+          </span>
+          <span class="contact-card__label">Email</span>
+          <span class="contact-card__value">hello@stodymer.ua</span>
+        </a>
+        <div class="contact-card glass-panel contact-card--social" data-reveal>
+          <span class="contact-card__label" data-i18n="contact_social_label">Соцсети</span>
+          <div class="social-row">
+            <a href="https://t.me/stodymer" target="_blank" rel="noopener noreferrer" class="social-link" data-i18n-aria-label="social_tg_aria">TG</a>
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="social-link" data-i18n-aria-label="social_ig_aria">IG</a>
+            <a href="https://wa.me/380671234567" target="_blank" rel="noopener noreferrer" class="social-link" data-i18n-aria-label="social_wa_aria">WA</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Карта и маршрут -->
+    <section class="section route" id="route">
+      <div class="section__head" data-reveal>
+        <h2 class="section__title" data-i18n="route_title">Как добраться</h2>
+        <p class="section__subtitle" data-i18n="route_subtitle">Интерактивная карта и ориентиры. Маршрут появляется по кнопке.</p>
+      </div>
+      <div class="route__layout">
+        <div class="route__map-wrap glass-panel" data-reveal>
+          <div id="map" class="route__map" role="application" data-i18n-aria-label="route_map_aria"></div>
+          <div class="route__hint" id="routeHint" data-i18n="route_hint_default">Нажмите «Показать маршрут», чтобы увидеть анимацию пути.</div>
+        </div>
+        <div class="route__side" data-reveal>
+          <div class="route__info neomorph-panel">
+            <h3 class="route__info-title">STODYMER Lab</h3>
+            <p class="route__address" data-i18n="route_address">м. Димер, Киевская область, ул. Сервисная, 7</p>
+            <p class="route__hours" data-i18n="route_hours">Пн–Сб 9:00–21:00 · Вс по записи</p>
+            <button type="button" class="btn btn--primary" id="routeBtn">
+              <span class="btn__glow"></span>
+              <span data-i18n="route_btn">Показать маршрут</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <span class="footer__brand">STODYMER</span>
+      <span class="footer__copy" data-i18n="footer_copy">© 2026 · Премиальный автосервис. Демо-лендинг.</span>
+    </div>
+  </footer>
+
+  <!-- GSAP для плавных анимаций -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="main.js"></script>
+</body>
+</html>
